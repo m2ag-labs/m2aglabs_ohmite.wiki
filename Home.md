@@ -47,103 +47,6 @@ Use this schematic when wiring up one of the FSP devices. VRef will use a digita
 
 Each device requires one analog input and multiple digital I/O lines. I used 22K for the FSP03CE voltage divider and 18K for both the linear variants. All are 1/4 watt 5%. VRef will use a digital I/O line. These resistor values worked for my application. The sensitivity of response to touch is affected by these values. This is detailed in the [integration guide](https://www.mouser.com/pdfdocs/Ohmite-FSP-Integration-Guide-V1-0_27-03-18.pdf).
 
-Arduino:
-#include "M2aglabs_Ohmite.h"
-
-//Set this to the one the Arduino uses
-#define ANALOG_RESOLUTION 12
-#define LINEAR_THRESHOLD  0.3
-#define ROUND_THRESHOLD  0.3
-
-/*
-     Round sensor
-     WIPER, VREF, D0, D120, D240
-     Linear Sensor
-     WIPER, VREF, V1, V2, true/false (Short or Long)
-    WIPER and VREF are on two sides of a resistor. VREF floats for position measurements,
-     PULLS low for force.
-
-*/
-
-M2aglabs_Ohmite roundSensor(A5, 0, 2, 1, 3);
-M2aglabs_Ohmite lLinear(A2, 7, 6, 10, true);  //true means short
-M2aglabs_Ohmite sLinear(A4, 5, 4, 9, false);  //false is long sensor
-
-void setup() {
-     Serial.begin(115200);
-     /*
-          The lib is set for a default of 10 for analog resolution and     3.3. for voltage. If the voltage is 5.0 set it here.
-
-     */
-
-     analogReadResolution(ANALOG_RESOLUTION);
-     roundSensor.begin(ANALOG_RESOLUTION);
-     sLinear.begin(ANALOG_RESOLUTION);
-     lLinear.begin(ANALOG_RESOLUTION);
-
-     //Set options --
-     /*
-     Serial.println(roundSensor.readRange());
-     Serial.println(roundSensor.readRange(1500));
-     Serial.println(roundSensor.zeroOffset());
-     Serial.println(roundSensor.zeroOffset(500));
-     */
-
-}
-
-void loop() {
-     roundSensorActions();
-     linearSensorActions();
-}
-
-void linearSensorActions() {
-
-     int spos, lpos; //Position is an integer
-     float fsp, flp; //Force is a float
-     fsp = sLinear.getForce();
-     if (fsp > LINEAR_THRESHOLD) {
-          //False reads from tail to tip.
-          spos = sLinear.getPosition(false);
-          Serial.print("s: ");
-          Serial.print(fsp);
-          Serial.print(" : ");
-          Serial.println(spos);
-     }
-
-     flp = lLinear.getForce();
-
-     if (flp > LINEAR_THRESHOLD) {
-          lpos = lLinear.getPosition(false);
-          Serial.print("l: ");
-          Serial.print(flp);
-          Serial.print(" : ");
-          Serial.println(lpos);
-
-     }
-
-}
-
-void roundSensorActions() {
-
-     //Get the force from the round sensor
-     float force = roundSensor.getForce();
-     //If it looks like we are touching it, calculate the position.
-
-     if (force > ROUND_THRESHOLD) {
-          Serial.print("force: ");
-          Serial.print(force);
-          int angle = roundSensor.getPosition();
-          Serial.print(" raw angle: ");
-          Serial.print(angle);
-          angle = constrain(angle, 0, 360);
-          Serial.print(" adjusted: ");
-          Serial.println(angle);
-
-     }
-
-     return;
-
-}
 The function calls are documented in the [header for the library](https://github.com/m2ag-labs/m2aglabs_ohmite/blob/master/M2aglabs_Ohmite.h).
 
 Using the library:
@@ -159,6 +62,6 @@ Two settings to be aware of are the _ZERO_OFFSET and _READ_RANGE. These affect e
 
 Read range sets the maximum value of the voltage at the max end of the sensor. So if the lengths come out short, or max is hit before the end reached try adjusting this setting.
 
-The library is available on github.
+The library is available on Github.
 
 https://github.com/m2ag-labs/m2aglabs_ohmite
